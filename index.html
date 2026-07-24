@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generator Bukti Transfer - BANDAR80</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0b0a06;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .app-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1151b3, #2378e7, #66b5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .app-header p {
+            color: #8899bb;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* LAYOUT 2 KOLOM */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* KOLOM KIRI */
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-card {
+            background: linear-gradient(145deg, rgba(20, 16, 0, 0.92), rgba(8, 6, 0, 0.95));
+            border: 1px solid rgba(39, 69, 201, 0.3);
+            border-radius: 18px;
+            padding: 25px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #aabbdd;
+            margin-bottom: 5px;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group label span {
+            color: #ff6b6b;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(39, 69, 201, 0.25);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2378e7;
+            box-shadow: 0 0 0 3px rgba(35, 120, 231, 0.2);
+        }
+
+        .form-group input::placeholder {
+            color: #667799;
+        }
+
+        .form-group select option {
+            background: #1a160a;
+            color: #fff;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1151b3, #2378e7);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(35, 120, 231, 0.35);
+        }
+
+        .btn-generate:active {
+            transform: scale(0.98);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 12px;
+            background: transparent;
+            color: #ff6b6b;
+            font-weight: 600;
+            font-size: 0.8rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 107, 107, 0.1);
+            border-color: #ff6b6b;
+        }
+
+        .btn-export {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 12px;
+            background: transparent;
+            color: #2ecc71;
+            font-weight: 600;
+            font-size: 0.8rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn-export:hover {
+            background: rgba(46, 204, 113, 0.1);
+            border-color: #2ecc71;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* PREVIEW CARD */
+        .preview-section {
+            background: linear-gradient(145deg, rgba(20, 16, 0, 0.92), rgba(8, 6, 0, 0.95));
+            border: 1px solid rgba(39, 69, 201, 0.3);
+            border-radius: 18px;
+            padding: 20px 22px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .preview-section .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preview-section .section-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #aabbdd;
+        }
+
+        .counter-badge {
+            background: rgba(35, 120, 231, 0.15);
+            border: 1px solid rgba(35, 120, 231, 0.2);
+            border-radius: 20px;
+            padding: 2px 14px;
+            font-size: 0.7rem;
+            color: #66b5ff;
+        }
+
+        .winner-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .winner-grid::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .winner-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .winner-grid::-webkit-scrollbar-thumb {
+            background: rgba(35, 120, 231, 0.3);
+            border-radius: 10px;
+        }
+
+        .winner-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(35, 120, 231, 0.5);
+        }
+
+        .winner-card {
+            background: linear-gradient(145deg, rgba(20, 16, 0, 0.95), rgba(8, 6, 0, 0.98));
+            border: 1px solid rgba(39, 69, 201, 0.2);
+            border-radius: 14px;
+            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .winner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #1151b3, #66b5ff, #1151b3, transparent);
+            opacity: 0.6;
+        }
+
+        .winner-card .badge {
+            background: linear-gradient(135deg, #1a1200, #2a1f00);
+            border: 1px solid rgba(39, 90, 201, 0.5);
+            color: #2378e7;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            align-self: flex-start;
+            margin-bottom: 10px;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .winner-card .card-row {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .winner-card .img-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0a0804;
+            border: 1px solid rgba(39, 69, 201, 0.15);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .winner-card .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .winner-card .card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .winner-card .card-info h3 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .winner-card .prize-amount {
+            font-size: 1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1151b3, #2378e7, #66b5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+
+        .winner-card .game-name {
+            font-size: 0.65rem;
+            color: #80d0f0;
+            font-style: italic;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .winner-card .message {
+            font-size: 0.65rem;
+            color: #26b3eb;
+            background: rgba(0, 81, 255, 0.04);
+            padding: 5px 10px;
+            border-radius: 6px;
+            border-left: 2px solid #1151b3;
+            line-height: 1.4;
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .winner-card .card-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 8px;
+        }
+
+        .winner-card .btn-edit {
+            flex: 1;
+            padding: 5px 10px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 6px;
+            background: transparent;
+            color: #ffd700;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .winner-card .btn-edit:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .winner-card .btn-delete {
+            flex: 1;
+            padding: 5px 10px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 6px;
+            background: transparent;
+            color: #ff6b6b;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .winner-card .btn-delete:hover {
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #667799;
+        }
+
+        .empty-state span {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        /* KOLOM KANAN - HTML OUTPUT */
+        .right-column {
+            position: sticky;
+            top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: calc(100vh - 120px);
+        }
+
+        .output-box {
+            background: #0d0b05;
+            border: 1px solid rgba(39, 69, 201, 0.2);
+            border-radius: 18px;
+            padding: 20px 22px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+            max-height: calc(100vh - 160px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .output-box .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .output-box .output-header h3 {
+            font-size: 0.95rem;
+            color: #8899bb;
+            font-weight: 600;
+        }
+
+        .output-box .output-header .output-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-copy {
+            background: rgba(35, 120, 231, 0.15);
+            border: 1px solid rgba(35, 120, 231, 0.3);
+            color: #66b5ff;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-copy:hover {
+            background: rgba(35, 120, 231, 0.25);
+            border-color: #2378e7;
+        }
+
+        .btn-download-output {
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: #2ecc71;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-download-output:hover {
+            background: rgba(46, 204, 113, 0.25);
+            border-color: #2ecc71;
+        }
+
+        #htmlOutput {
+            background: #0a0804;
+            border: 1px solid rgba(39, 69, 201, 0.1);
+            border-radius: 10px;
+            padding: 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            color: #99aacc;
+            width: 100%;
+            flex: 1;
+            min-height: 200px;
+            resize: none;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+            overflow: auto;
+        }
+
+        #htmlOutput:focus {
+            outline: none;
+            border-color: rgba(35, 120, 231, 0.3);
+        }
+
+        /* Status */
+        .status-online {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 0.65rem;
+            color: #2ecc71;
+            margin-left: 8px;
+        }
+
+        .status-online .dot {
+            width: 5px;
+            height: 5px;
+            background: #2ecc71;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .sync-status {
+            font-size: 0.65rem;
+            color: #667799;
+            margin-left: 8px;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #2378e7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #1a2a1a;
+            border: 1px solid #2ecc71;
+            color: #2ecc71;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            background: #2a1a1a;
+        }
+
+        /* Modal Edit */
+        .modal-edit {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-edit.active {
+            display: flex;
+        }
+
+        .modal-edit-content {
+            background: linear-gradient(145deg, rgba(20, 16, 0, 0.98), rgba(8, 6, 0, 0.99));
+            border: 1px solid rgba(39, 69, 201, 0.3);
+            border-radius: 18px;
+            padding: 25px 30px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-edit-content h2 {
+            font-size: 1.2rem;
+            color: #ffd700;
+            margin-bottom: 16px;
+        }
+
+        .modal-edit-content .form-group {
+            margin-bottom: 14px;
+        }
+
+        .modal-edit-content .form-group label {
+            font-size: 0.75rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save-edit {
+            background: linear-gradient(135deg, #1151b3, #2378e7);
+            color: #fff;
+        }
+
+        .btn-save-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(35, 120, 231, 0.35);
+        }
+
+        .btn-cancel-edit {
+            background: rgba(255, 255, 255, 0.05);
+            color: #8899bb;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-cancel-edit:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            .right-column {
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
+            .output-box {
+                max-height: 500px;
+                min-height: 300px;
+            }
+            .winner-grid {
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .form-card {
+                padding: 16px 18px;
+            }
+            .app-header h1 {
+                font-size: 1.5rem;
+            }
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+            .winner-card .card-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .winner-card .img-wrapper {
+                width: 100%;
+                height: 120px;
+            }
+            .modal-edit-content {
+                padding: 18px 16px;
+            }
+            .output-box .output-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .output-box .output-header .output-buttons {
+                flex-wrap: wrap;
+            }
+            .output-box .output-header .output-buttons button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">⏳ Menyimpan data ke Cloud...</div>
+    </div>
+
+    <!-- Modal Edit -->
+    <div class="modal-edit" id="editModal">
+        <div class="modal-edit-content">
+            <h2>✏️ Edit Bukti Transfer</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label>User ID <span>*</span></label>
+                    <input type="text" id="editUserId" required />
+                </div>
+                <div class="form-group">
+                    <label>Nominal Withdraw <span>*</span></label>
+                    <input type="text" id="editNominal" required />
+                </div>
+                <div class="form-group">
+                    <label>Link Gambar Bukti <span>*</span></label>
+                    <input type="url" id="editImageUrl" required />
+                </div>
+                <div class="form-group">
+                    <label>Nama Game / Provider</label>
+                    <input type="text" id="editGameName" />
+                </div>
+                <div class="form-group">
+                    <label>Pesan</label>
+                    <select id="editMessage">
+                        <option value="Selamat! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥">🔥 Semangat terus!</option>
+                        <option value="Luar Biasa! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥">⭐ Luar Biasa!</option>
+                        <option value="Boom, hari keberuntunganmu telah tiba! Alhamdulillah, semoga berkah selalu. 🎰">🎰 Boom! Berkah selalu</option>
+                        <option value="Perfect, BANDAR80 selalu membayar cepat! Main terus, menang terus di BANDAR80. 🌟">🌟 Perfect!</option>
+                        <option value="Stunning, withdraw express tanpa drama! Terus mainkan keberuntunganmu di BANDAR80. 👏">👏 Stunning!</option>
+                        <option value="Horee! withdraw lancar tanpa kendala. Semoga makin banyak berkah mengalir! 🏆">🏆 Horee!</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel-edit" id="btnCancelEdit">Batal</button>
+                    <button type="submit" class="btn-save-edit">💾 Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="app-header">
+            <h1>⚡ Generator Bukti Transfer</h1>
+            <p>
+                Generate &amp; update bukti transfer - Data tersimpan di Cloud
+                <span class="status-online">
+                    <span class="dot"></span> Online
+                </span>
+                <span class="sync-status" id="syncStatus">● Tersinkronisasi</span>
+            </p>
+        </div>
+
+        <!-- MAIN LAYOUT 2 KOLOM -->
+        <div class="main-layout">
+
+            <!-- KOLOM KIRI: Form + Preview -->
+            <div class="left-column">
+
+                <!-- FORM -->
+                <div class="form-card">
+                    <form id="generateForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>User ID <span>*</span></label>
+                                <input type="text" id="userId" placeholder="Contoh: Suxxxxxen" required />
+                            </div>
+                            <div class="form-group">
+                                <label>Nominal Withdraw <span>*</span></label>
+                                <input type="text" id="nominal" placeholder="Contoh: 100000000" required />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Link Gambar Bukti <span>*</span></label>
+                            <input type="url" id="imageUrl" placeholder="https://example.com/bukti.jpg" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Nama Game / Provider</label>
+                            <input type="text" id="gameName" placeholder="Contoh: EVOLUTION - LIVE BACCARAT" value="PRAGMATIC PLAY - Gates of Olympus 1000™" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Pesan Otomatis</label>
+                            <select id="messageSelect">
+                                <option value="Selamat! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥">🔥 Semangat terus!</option>
+                                <option value="Luar Biasa! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥">⭐ Luar Biasa!</option>
+                                <option value="Boom, hari keberuntunganmu telah tiba! Alhamdulillah, semoga berkah selalu. 🎰">🎰 Boom! Berkah selalu</option>
+                                <option value="Perfect, BANDAR80 selalu membayar cepat! Main terus, menang terus di BANDAR80. 🌟">🌟 Perfect!</option>
+                                <option value="Stunning, withdraw express tanpa drama! Terus mainkan keberuntunganmu di BANDAR80. 👏">👏 Stunning!</option>
+                                <option value="Horee! withdraw lancar tanpa kendala. Semoga makin banyak berkah mengalir! 🏆">🏆 Horee!</option>
+                                <option value="Selamat! EvoLive2-Evolution kembali membuktikan keberuntungannya. Withdraw sukses dan kemenangan telah dibayarkan. Semoga kemenangan besar berikutnya segera menyusul! 🏆">🏆 EvoLive2</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn-generate" id="btnGenerate">
+                            🚀 Tambahkan Bukti Baru
+                        </button>
+                        <div class="button-group">
+                            <button type="button" class="btn-reset" id="btnReset">
+                                🔄 Reset ke Default
+                            </button>
+                            <button type="button" class="btn-export" id="btnExport">
+                                📥 Export HTML
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- PREVIEW -->
+                <div class="preview-section">
+                    <div class="section-header">
+                        <h2>📋 Semua Card</h2>
+                        <span class="counter-badge" id="cardCounter">0 Card</span>
+                    </div>
+                    <div id="previewContainer">
+                        <div class="empty-state">
+                            <span>🖼️</span>
+                            <p>Memuat data dari Cloud...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- KOLOM KANAN: HTML Output -->
+            <div class="right-column">
+                <div class="output-box">
+                    <div class="output-header">
+                        <h3>📄 Output HTML</h3>
+                        <div class="output-buttons">
+                            <button class="btn-copy" id="copyBtn">📋 Salin</button>
+                            <button class="btn-download-output" id="downloadBtn">⬇️ Download</button>
+                        </div>
+                    </div>
+                    <textarea id="htmlOutput" readonly placeholder="HTML lengkap akan muncul di sini..."></textarea>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast">✅ Tersalin!</div>
+
+    <script>
+        // ============================================================
+        // 🔥 KONFIGURASI FIREBASE
+        // ============================================================
+        var firebaseConfig = {
+            apiKey: "AIzaSyBr14Sb05UL9g5qbLGZ_SsAqo8rgkMe1wE",
+            authDomain: "generate-bukti-transfer.firebaseapp.com",
+            databaseURL: "https://generate-bukti-transfer-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "generate-bukti-transfer",
+            storageBucket: "generate-bukti-transfer.firebasestorage.app",
+            messagingSenderId: "381862312340",
+            appId: "1:381862312340:web:e7f304cc877f9cbc5bb781",
+            measurementId: "G-MBSNM2WX1T"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        var database = firebase.database();
+        var cardsRef = database.ref('cards');
+
+        // ============================================================
+        // DATA DEFAULT (16 CARD)
+        // ============================================================
+        var DEFAULT_CARDS = [
+            { user: "Suxxxxxen", nominal: "100000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/07/21/20260721/c991a0fb112b04fff112223526731947/dowload-aplikasi-kami-sekarang-juga-2.png", game: "EVOLUTION - LIVE BACCARAT", msg: "Selamat! EvoLive2-Evolution kembali membuktikan keberuntungannya. Withdraw sukses dan kemenangan telah dibayarkan. Semoga kemenangan besar berikutnya segera menyusul! 🏆" },
+            { user: "bxxxxk", nominal: "88000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/07/19/20260719/da434aeb230ad0fb88f22700c8f702e4/whatsapp-image-2026-07-19-at-05-07-37.jpeg", game: "PNG SLOT - Mahjong Wins 3 Black Scatter™", msg: "Selamat! Mahjong Wins 3 Black Scatter kembali membuktikan keberuntungannya. Withdraw sukses dan kemenangan telah dibayarkan. Semoga kemenangan besar berikutnya segera menyusul! 🔥" },
+            { user: "bxxxxxxxxxx1", nominal: "88000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/07/16/20260716/a697953e719d7d02a2ef8240786fe41e/sleekshot-2026-07-16-13-56-57.png", game: "PRAGMATIC PLAY - Gates of Gatot Kaca 1000™", msg: "Luar Biasa! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥" },
+            { user: "yexxxxa", nominal: "100000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/07/12/20260712/2ca7dd926ac18e2bf02dad6ca6e97d1e/sleekshot-2026-07-12-12-01-54.png", game: "PRAGMATIC PLAY - Gates of Olympus 1000™", msg: "Luar Biasa! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥" },
+            { user: "sxxxxxxn", nominal: "98100000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/29/20260629/f25b972030980d58d4d2bc3128c48e02/screenshot-5.png", game: "SABA SPORTS", msg: "Luar Biasa! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥" },
+            { user: "sxxxxxxn", nominal: "90400000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/29/20260629/0cc9d072972b021d8db0c7fd99e2c6e2/screenshot-4.png", game: "SABA SPORTS", msg: "Keren! kesabaranmu membuahkan hasil manis. Jangan lupa withdraw dan main lagi! 🔥" },
+            { user: "PA*****99", nominal: "100000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/26/20260626/70352b9e5e372ed8793c74715ef8cb29/dowload-aplikasi-kami-sekarang-juga-3.png", game: "⚽B2B - AP GAMING SPORTS⚽", msg: "Terima kasih telah bergabung! 🙏, Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya" },
+            { user: "JU****88", nominal: "89000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/26/20260626/a2caf2fa5591e80dd2bd675e47f734a5/dowload-aplikasi-kami-sekarang-juga-2.png", game: "EVOLIVE2 - BACCARAT", msg: "Boom, hari keberuntunganmu telah tiba! Alhamdulillah, semoga berkah selalu. 🎰" },
+            { user: "a****15", nominal: "230000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/21/20260621/cced4f42ef6ec0dc95f0f4215ef9745a/dowload-aplikasi-kami-sekarang-juga.png", game: "⚽SBOBET - SPORTS GAMING⚽", msg: "Boom, hari keberuntunganmu telah tiba! REJEKIMU, semoga berkah selalu." },
+            { user: "b******ala", nominal: "100000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/18/20260618/0330e621b4b92a075914bcc671f56be0/dowload-aplikasi-kami-sekarang-juga.png", game: "⚽B2B - AP GAMING SPORTS⚽", msg: "🔥 Marvelous! kemenangan fantastis menanti, Terus mainkan keberuntunganmu di BANDAR80!" },
+            { user: "paxxxxx9", nominal: "80000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/06/18/20260618/b51297aff8dc7d20bb9ec82634e6dc41/mahjong-wins-black-scatter.png", game: "PRAGMATIC PLAY - MAHJONG WINS 3 BLACK SCATTER", msg: "Perfect, BANDAR80 selalu membayar cepat! Main terus, menang terus di BANDAR80. 🌟" },
+            { user: "kxxxxx4", nominal: "170000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/05/28/20260528/0830e94297f059547a6610928e0e0ae4/jp.png", game: "PRAGMATIC PLAY - Gates of Olympus 1000", msg: "Stunning, withdraw express tanpa drama! Terus mainkan keberuntunganmu di BANDAR80. 👏" },
+            { user: "zxxxxxu", nominal: "93400000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/05/21/20260521/852e92c6cd3a6f291d8d14de44abf017/screenshot-1.png", game: "PNG SLOT - LUCKY CAT SCRATCH", msg: "New PG-Mahjong Ways !! Jackpot Hari ini! Terus mainkan keberuntunganmu di BANDAR80! ✨" },
+            { user: "m****g", nominal: "95000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/04/27/20260427/8aa874aa6de57e2689c61c30b89d7f33/2da4270c-1497-450e-b76e-12d73f028e12.jpg", game: "PG-Wild Ape", msg: "PG-SOFT WILD BANDITO bawa pulang kemenangan spektakuler Hari ini! Terus mainkan keberuntunganmu di BANDAR80! ✨" },
+            { user: "cxxxxxxx6", nominal: "250000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/04/16/20260416/69ae154427d56701392f691638ca429d/whatsapp-image-2026-04-16-at-07-25-07.jpeg", game: "Pragmatic Live-Speed Baccarat !!", msg: "Horee! withdraw lancar tanpa kendala. Semoga makin banyak berkah mengalir! 🏆" },
+            { user: "cxxxxxxx6", nominal: "100000000", img: "https://cdn.areabermain.club/assets/cdn/az5/2026/04/14/20260414/614b30a9eb8551d02e007e0bd3e3cbf2/dowload-aplikasi-kami-sekarang-juga.png", game: "LIVE-INDONESIAN SPEED BACCARAT", msg: "Stunning! kemenangan besar ini layak kamu dapatkan. Terus mainkan keberuntunganmu di BANDAR80! ✨" }
+        ];
+
+        // ============================================================
+        // HTML DASAR
+        // ============================================================
+        var BASE_HTML = `<p></p>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&amp;display=swap" rel="stylesheet" />
+        <style>
+            /* --- CSS VARIABLES & RESET --- */
+            :root {
+                --bg-dark: #080600;
+                --bg-card: #100e00;
+                --primary-gold: #1151b3;
+                --accent-gold: #2378e7;
+                --accent-gold-bright: #66b5ff;
+                --text-white: #ffffff;
+                --text-muted: #80d0f0;
+                --glass: rgba(255, 215, 0, 0.04);
+                --border-glow: rgba(0, 102, 255, 0.35);
+                --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                margin: 0;
+                background: radial-gradient(ellipse at top, #1a1200 0%, var(--bg-dark) 70%);
+                color: var(--text-white);
+                font-family: "Poppins", sans-serif;
+                line-height: 1.6;
+                overflow-x: hidden;
+                min-height: 100vh;
+            }
+
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+                pointer-events: none;
+                z-index: 0;
+                opacity: 0.4;
+            }
+
+            .header-bar {
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+                background: rgba(0, 2, 5, 0.92);
+                border-bottom: 2px solid var(--primary-gold);
+                box-shadow: 0 4px 25px rgba(39, 104, 201, 0.35);
+                backdrop-filter: blur(12px);
+                padding: 12px 0;
+            }
+
+            .marquee-container {
+                overflow: hidden;
+                white-space: nowrap;
+                display: flex;
+                align-items: center;
+            }
+
+            .marquee-content {
+                display: inline-block;
+                padding-left: 100%;
+                animation: scroll 28s linear infinite;
+                font-weight: 700;
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                background: linear-gradient(90deg, #1151b3, #2378e7, #66b5ff, #2378e7, #1151b3);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            @keyframes scroll {
+                0%   { transform: translateX(0); }
+                100% { transform: translateX(-100%); }
+            }
+
+            main {
+                position: relative;
+                z-index: 1;
+                max-width: 1400px;
+                margin: 40px auto;
+                padding: 0 20px;
+            }
+
+            .section-title {
+                text-align: center;
+                font-size: 2.8rem;
+                margin-bottom: 50px;
+                font-weight: 800;
+                text-transform: uppercase;
+                background: linear-gradient(135deg, #1151b3 0%, #2378e7 40%, #66b5ff 60%, #1151b3 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                filter: drop-shadow(0 0 12px rgba(0, 68, 255, 0.4));
+                position: relative;
+                display: inline-block;
+                left: 50%;
+                transform: translateX(-50%);
+                letter-spacing: 3px;
+            }
+
+            .section-title::after {
+                content: '';
+                display: block;
+                width: 70%;
+                height: 3px;
+                background: linear-gradient(90deg, transparent, var(--accent-gold), var(--accent-gold-bright), var(--accent-gold), transparent);
+                margin: 12px auto 0;
+                box-shadow: 0 0 10px rgba(0, 119, 255, 0.5);
+            }
+
+            .section-title::before {
+                content: '✦';
+                display: block;
+                font-size: 1.2rem;
+                color: var(--accent-gold);
+                margin-bottom: 8px;
+                -webkit-text-fill-color: var(--accent-gold);
+                animation: pulse-glow 2s ease-in-out infinite;
+            }
+
+            @keyframes pulse-glow {
+                0%, 100% { filter: drop-shadow(0 0 5px rgba(0, 119, 255, 0.5)); }
+                50%       { filter: drop-shadow(0 0 15px rgb(0, 119, 255)); }
+            }
+
+            .winner-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+                gap: 28px;
+            }
+
+            .winner-card {
+                background: linear-gradient(145deg, rgba(20, 16, 0, 0.95), rgba(8, 6, 0, 0.98));
+                border: 1px solid rgba(39, 69, 201, 0.25);
+                border-radius: 18px;
+                padding: 22px;
+                position: relative;
+                overflow: hidden;
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 5px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,215,0,0.08);
+                display: flex;
+                flex-direction: column;
+            }
+
+            .winner-card::after {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -60%;
+                width: 30%;
+                height: 200%;
+                background: linear-gradient(105deg, transparent, rgba(255,215,0,0.04), transparent);
+                transform: rotate(0deg);
+                transition: left 0.6s ease;
+                pointer-events: none;
+            }
+
+            .winner-card:hover::after {
+                left: 130%;
+            }
+
+            .winner-card::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0; height: 3px;
+                background: linear-gradient(90deg, transparent, var(--primary-gold), var(--accent-gold-bright), var(--primary-gold), transparent);
+                opacity: 0;
+                transition: opacity 0.3s;
+                box-shadow: 0 0 10px rgba(0, 102, 255, 0.5);
+            }
+
+            .winner-card:hover {
+                transform: translateY(-10px);
+                border-color: rgba(0, 119, 255, 0.5);
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0, 89, 255, 0.15), inset 0 1px 0 rgba(255,215,0,0.15);
+            }
+
+            .winner-card:hover::before {
+                opacity: 1;
+            }
+
+            .badge {
+                background: linear-gradient(135deg, #1a1200, #2a1f00);
+                border: 1px solid rgba(39, 90, 201, 0.5);
+                color: var(--accent-gold);
+                padding: 5px 14px;
+                border-radius: 20px;
+                font-size: 0.75rem;
+                font-weight: 700;
+                align-self: flex-start;
+                margin-bottom: 15px;
+                box-shadow: 0 2px 10px rgba(39, 69, 201, 0.2), inset 0 1px 0 rgba(255,215,0,0.1);
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                letter-spacing: 0.5px;
+            }
+
+            .img-wrapper {
+                width: 100%;
+                height: 220px;
+                border-radius: 12px;
+                overflow: hidden;
+                margin-bottom: 20px;
+                background: #050400;
+                cursor: zoom-in;
+                border: 1px solid rgba(39, 69, 201, 0.2);
+                position: relative;
+            }
+
+            .img-wrapper::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 12px;
+                box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+                pointer-events: none;
+            }
+
+            .img-wrapper img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                transition: transform 0.5s ease;
+            }
+
+            .img-wrapper:hover img {
+                transform: scale(1.08);
+            }
+
+            .card-info h3 {
+                font-size: 1.05rem;
+                color: var(--text-white);
+                margin-bottom: 5px;
+                font-weight: 600;
+                letter-spacing: 0.3px;
+            }
+
+            .prize-amount {
+                font-size: 1.45rem;
+                background: linear-gradient(135deg, #1151b3, #2378e7, #66b5ff);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                font-weight: 800;
+                filter: drop-shadow(0 0 8px rgba(0, 81, 255, 0.25));
+                margin-bottom: 8px;
+                display: block;
+                letter-spacing: 0.5px;
+            }
+
+            .game-name {
+                font-size: 0.88rem;
+                color: var(--text-muted);
+                font-style: italic;
+                margin-bottom: 15px;
+                display: block;
+                border-bottom: 1px solid rgba(255, 215, 0, 0.12);
+                padding-bottom: 12px;
+            }
+
+            .message {
+                font-size: 0.84rem;
+                color: #26b3eb;
+                background: rgba(0, 81, 255, 0.04);
+                padding: 10px 12px;
+                border-radius: 8px;
+                border-left: 3px solid var(--primary-gold);
+                line-height: 1.5;
+            }
+
+            .modal {
+                display: none;
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                background: rgba(0, 0, 0, 0.92);
+                z-index: 10000;
+                align-items: center;
+                justify-content: center;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+                backdrop-filter: blur(8px);
+            }
+
+            .modal.active {
+                display: flex;
+                opacity: 1;
+            }
+
+            .modal-content {
+                max-width: 90%;
+                max-height: 90vh;
+                border-radius: 10px;
+                box-shadow: 0 0 60px rgba(0, 89, 255, 0.15), 0 0 120px rgba(0,0,0,0.8);
+                transform: scale(0.8);
+                transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                border: 2px solid rgba(39, 90, 201, 0.5);
+            }
+
+            .modal.active .modal-content {
+                transform: scale(1);
+            }
+
+            .close-modal {
+                position: absolute;
+                top: 20px;
+                right: 30px;
+                color: var(--accent-gold);
+                font-size: 50px;
+                cursor: pointer;
+                transition: all 0.3s;
+                z-index: 10001;
+                text-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+            }
+
+            .close-modal:hover {
+                color: #fff;
+                text-shadow: 0 0 30px rgba(0, 110, 255, 0.8);
+                transform: scale(1.1) rotate(90deg);
+            }
+
+            @media (max-width: 768px) {
+                .winner-grid {
+                    grid-template-columns: 1fr;
+                }
+                .section-title {
+                    font-size: 2rem;
+                }
+            }
+        </style>
+        <!-- Header / Running Text -->
+        <div><header class="header-bar">
+        <div class="marquee-container">
+        <div class="marquee-content">SELAMAT DATANG DI BANDAR80, BANDAR BOLA &amp; TOGEL &amp; LIVE GAME &amp; SLOT TERPERCAYA INDONESIA &nbsp;⭐&nbsp; MENANG BERAPAPUN PASTI DIBAYAR !!! &nbsp;&nbsp;&nbsp;&nbsp; ✦ &nbsp;&nbsp;&nbsp;&nbsp; WITHDRAW MUDAH DAN CEPAT TANPA KENDALA &nbsp;&nbsp;&nbsp;&nbsp; ✦ &nbsp;&nbsp;&nbsp;&nbsp; JANGAN TUNDA REJEKIMU, RAIH KEMENANGAN BESAR SEKARANG!</div>
+        </div>
+        </header></div>
+        <!-- Main Content -->
+        <div><main>
+        <h1 class="section-title">BANDAR80</h1>
+        <div class="winner-grid">`;
+
+        var BASE_HTML_END = `</div>
+        </main></div>
+        <!-- Modal for Image Zoom -->
+        <div>
+        <div id="imageModal" class="modal"><span class="close-modal">&times;</span> <img class="modal-content" id="modalImg" /></div>
+        </div>
+        <!-- Modal Logic -->
+        <script>
+            const modal = document.getElementById("imageModal");
+            const modalImg = document.getElementById("modalImg");
+            const closeBtn = document.querySelector(".close-modal");
+            const images = document.querySelectorAll(".img-wrapper img");
+
+            images.forEach(img => {
+                img.addEventListener("click", () => {
+                    if (img.src.includes("via.placeholder.com")) return;
+                    modal.classList.add("active");
+                    modalImg.src = img.src;
+                });
+            });
+
+            function closeModal() { modal.classList.remove("active"); }
+            closeBtn.addEventListener("click", closeModal);
+            modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+            document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+        <\/script>`;
+
+        // ============================================================
+        // SCRIPT UTAMA
+        // ============================================================
+
+        var userId = document.getElementById('userId');
+        var nominal = document.getElementById('nominal');
+        var imageUrl = document.getElementById('imageUrl');
+        var gameName = document.getElementById('gameName');
+        var messageSelect = document.getElementById('messageSelect');
+        var previewContainer = document.getElementById('previewContainer');
+        var htmlOutput = document.getElementById('htmlOutput');
+        var copyBtn = document.getElementById('copyBtn');
+        var downloadBtn = document.getElementById('downloadBtn');
+        var btnGenerate = document.getElementById('btnGenerate');
+        var btnReset = document.getElementById('btnReset');
+        var btnExport = document.getElementById('btnExport');
+        var toast = document.getElementById('toast');
+        var cardCounter = document.getElementById('cardCounter');
+        var loadingOverlay = document.getElementById('loadingOverlay');
+        var syncStatus = document.getElementById('syncStatus');
+        var toastTimer = null;
+
+        var editModal = document.getElementById('editModal');
+        var editUserId = document.getElementById('editUserId');
+        var editNominal = document.getElementById('editNominal');
+        var editImageUrl = document.getElementById('editImageUrl');
+        var editGameName = document.getElementById('editGameName');
+        var editMessage = document.getElementById('editMessage');
+        var btnCancelEdit = document.getElementById('btnCancelEdit');
+        var editForm = document.getElementById('editForm');
+
+        var cardsData = [];
+        var editingIndex = -1;
+
+        function showToast(msg, isError) {
+            toast.textContent = msg || '✅ Tersalin!';
+            toast.classList.remove('error');
+            if (isError) {
+                toast.classList.add('error');
+            }
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading(show, text) {
+            if (show) {
+                loadingOverlay.classList.add('active');
+                if (text) {
+                    loadingOverlay.querySelector('.loading-text').textContent = text;
+                }
+            } else {
+                loadingOverlay.classList.remove('active');
+            }
+        }
+
+        function formatNominal(val) {
+            var clean = val.replace(/[^0-9]/g, '');
+            if (!clean) return 'Rp.0';
+            var parts = clean.split('').reverse();
+            var result = [];
+            for (var i = 0; i < parts.length; i++) {
+                if (i > 0 && i % 3 === 0) result.push('.');
+                result.push(parts[i]);
+            }
+            return 'Rp.' + result.reverse().join('');
+        }
+
+        function buildCardHTML(user, nominalRaw, img, game, msg, index) {
+            var nominalFormatted = formatNominal(nominalRaw);
+            var userDisplay = user.trim() ? '[' + user.trim() + ']' : '[User]';
+            var gameText = game || 'PRAGMATIC PLAY - Gates of Olympus 1000™';
+            var msgText = msg || 'Selamat! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥';
+
+            var imageHTML = '';
+            if (img && img.trim() !== '') {
+                imageHTML = '<img src="' + img + '" alt="Winner Proof" loading="lazy" />';
+            } else {
+                imageHTML = '<div class="no-image"><span>🖼️</span>Belum ada gambar</div>';
+            }
+
+            return '<!-- Winner Card -->\n<article class="winner-card" data-index="' + index + '">\n' +
+                '<div class="badge">🎉 WITHDRAW SUCCESS</div>\n' +
+                '<figure class="img-wrapper">\n' +
+                imageHTML + '\n' +
+                '</figure>\n' +
+                '<div class="card-info">\n' +
+                '<h3>User: ' + userDisplay + '</h3>\n' +
+                '<span class="prize-amount">' + nominalFormatted + '</span>\n' +
+                '<span class="game-name">' + gameText + '</span>\n' +
+                '<div class="message">"' + msgText + '"</div>\n' +
+                '</div>\n' +
+                '<div class="card-actions">\n' +
+                '<button class="btn-edit" onclick="openEdit(' + index + ')">✏️ Edit</button>\n' +
+                '<button class="btn-delete" onclick="deleteCard(' + index + ')">🗑️ Hapus</button>\n' +
+                '</div>\n' +
+                '</article>\n';
+        }
+
+        function buildFullHTML() {
+            var cardsHTML = '';
+            for (var i = cardsData.length - 1; i >= 0; i--) {
+                var d = cardsData[i];
+                cardsHTML += buildCardHTML(d.user, d.nominal, d.img, d.game, d.msg, i);
+            }
+            return BASE_HTML + cardsHTML + BASE_HTML_END;
+        }
+
+        function buildDisplayCards() {
+            var html = '';
+            if (cardsData.length === 0) {
+                return '<div class="empty-state"><span>🖼️</span><p>Belum ada data. Tambahkan bukti transfer baru!</p></div>';
+            }
+            for (var i = cardsData.length - 1; i >= 0; i--) {
+                var d = cardsData[i];
+                html += buildCardHTML(d.user, d.nominal, d.img, d.game, d.msg, i);
+            }
+            return html;
+        }
+
+        function updateDisplay() {
+            previewContainer.innerHTML = buildDisplayCards();
+            var fullHTML = buildFullHTML();
+            htmlOutput.value = fullHTML;
+            cardCounter.textContent = cardsData.length + ' Card';
+        }
+
+        // ============================================================
+        // FIREBASE FUNCTIONS
+        // ============================================================
+
+        function loadFromFirebase() {
+            showLoading(true, '⏳ Memuat data dari Cloud...');
+            
+            cardsRef.once('value').then(function(snapshot) {
+                var data = snapshot.val();
+                
+                if (data && data.cards && data.cards.length > 0) {
+                    cardsData = data.cards;
+                    syncStatus.textContent = '● Tersinkronisasi';
+                    syncStatus.style.color = '#2ecc71';
+                    showToast('✅ Data dimuat dari Cloud! (' + cardsData.length + ' card)');
+                } else {
+                    cardsData = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+                    saveToFirebase('Upload data default ke Cloud');
+                }
+                
+                updateDisplay();
+                showLoading(false);
+                
+            }).catch(function(error) {
+                console.error('Error loading from Firebase:', error);
+                showLoading(false);
+                showToast('⚠️ Gagal memuat data dari Cloud, menggunakan data default', true);
+                cardsData = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+                updateDisplay();
+            });
+        }
+
+        function saveToFirebase(successMessage) {
+            showLoading(true, '⏳ Menyimpan ke Cloud...');
+            
+            cardsRef.set({
+                cards: cardsData,
+                lastUpdated: firebase.database.ServerValue.TIMESTAMP
+            }).then(function() {
+                syncStatus.textContent = '● Tersinkronisasi';
+                syncStatus.style.color = '#2ecc71';
+                showLoading(false);
+                if (successMessage) {
+                    showToast('✅ ' + successMessage);
+                }
+            }).catch(function(error) {
+                console.error('Error saving to Firebase:', error);
+                showLoading(false);
+                showToast('⚠️ Gagal menyimpan ke Cloud, data tersimpan di lokal', true);
+                syncStatus.textContent = '● Gagal sinkronisasi';
+                syncStatus.style.color = '#ff6b6b';
+            });
+        }
+
+        // ============================================================
+        // FUNGSI UTAMA
+        // ============================================================
+
+        function generateNow() {
+            var user = userId.value.trim();
+            var nominalRaw = nominal.value.trim();
+            var img = imageUrl.value.trim();
+            var game = gameName.value.trim() || 'PRAGMATIC PLAY - Gates of Olympus 1000™';
+            var msg = messageSelect.value;
+
+            if (!user) {
+                showToast('⚠️ User ID wajib diisi', true);
+                userId.focus();
+                return;
+            }
+            if (!nominalRaw) {
+                showToast('⚠️ Nominal wajib diisi', true);
+                nominal.focus();
+                return;
+            }
+            if (!img) {
+                showToast('⚠️ Link gambar wajib diisi', true);
+                imageUrl.focus();
+                return;
+            }
+            if (!img.match(/^https?:\/\//i)) {
+                showToast('⚠️ Link gambar harus berupa URL valid (http/https)', true);
+                imageUrl.focus();
+                return;
+            }
+
+            cardsData.push({
+                user: user,
+                nominal: nominalRaw,
+                img: img,
+                game: game,
+                msg: msg
+            });
+
+            updateDisplay();
+            saveToFirebase('Bukti baru tersimpan di Cloud! Total: ' + cardsData.length + ' card');
+
+            userId.value = '';
+            nominal.value = '';
+            imageUrl.value = '';
+            gameName.value = 'PRAGMATIC PLAY - Gates of Olympus 1000™';
+            userId.focus();
+        }
+
+        // ============================================================
+        // FUNGSI EDIT & HAPUS
+        // ============================================================
+
+        window.openEdit = function(index) {
+            editingIndex = index;
+            var data = cardsData[index];
+            
+            editUserId.value = data.user;
+            editNominal.value = data.nominal;
+            editImageUrl.value = data.img;
+            editGameName.value = data.game || '';
+            editMessage.value = data.msg || 'Selamat! Kemenangan Anda telah dibayarkan 💸, terus semangat untuk kemenangan selanjutnya! 🔥';
+            
+            editModal.classList.add('active');
+        };
+
+        function closeEdit() {
+            editModal.classList.remove('active');
+            editingIndex = -1;
+        }
+
+        btnCancelEdit.addEventListener('click', closeEdit);
+
+        editModal.addEventListener('click', function(e) {
+            if (e.target === editModal) {
+                closeEdit();
+            }
+        });
+
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (editingIndex === -1 || editingIndex >= cardsData.length) {
+                showToast('⚠️ Data tidak ditemukan', true);
+                closeEdit();
+                return;
+            }
+
+            var user = editUserId.value.trim();
+            var nominalRaw = editNominal.value.trim();
+            var img = editImageUrl.value.trim();
+            var game = editGameName.value.trim() || 'PRAGMATIC PLAY - Gates of Olympus 1000™';
+            var msg = editMessage.value;
+
+            if (!user) {
+                showToast('⚠️ User ID wajib diisi', true);
+                return;
+            }
+            if (!nominalRaw) {
+                showToast('⚠️ Nominal wajib diisi', true);
+                return;
+            }
+            if (!img) {
+                showToast('⚠️ Link gambar wajib diisi', true);
+                return;
+            }
+            if (!img.match(/^https?:\/\//i)) {
+                showToast('⚠️ Link gambar harus berupa URL valid (http/https)', true);
+                return;
+            }
+
+            cardsData[editingIndex] = {
+                user: user,
+                nominal: nominalRaw,
+                img: img,
+                game: game,
+                msg: msg
+            };
+
+            updateDisplay();
+            saveToFirebase('✅ Data berhasil diperbarui!');
+            closeEdit();
+        });
+
+        window.deleteCard = function(index) {
+            if (index < 0 || index >= cardsData.length) {
+                showToast('⚠️ Data tidak ditemukan', true);
+                return;
+            }
+
+            var userDisplay = cardsData[index].user || 'User';
+            if (!confirm('Yakin ingin menghapus data User: [' + userDisplay + ']?')) {
+                return;
+            }
+
+            cardsData.splice(index, 1);
+            updateDisplay();
+            saveToFirebase('🗑️ Data berhasil dihapus! Sisa: ' + cardsData.length + ' card');
+        };
+
+        // ============================================================
+        // FUNGSI RESET & EXPORT
+        // ============================================================
+
+        function resetToDefault() {
+            if (cardsData.length === 0) {
+                showToast('⚠️ Sudah kosong', true);
+                return;
+            }
+            if (confirm('Yakin ingin mereset ke data default (' + cardsData.length + ' card akan dihapus)?')) {
+                cardsData = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+                updateDisplay();
+                saveToFirebase('Data direset ke default (' + cardsData.length + ' card)');
+            }
+        }
+
+        function exportHTML() {
+            var fullHTML = buildFullHTML();
+            if (!fullHTML || fullHTML.trim() === '') {
+                showToast('⚠️ Tidak ada HTML untuk diexport', true);
+                return;
+            }
+
+            var blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'bukti-transfer-bandar80.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✅ File HTML berhasil didownload!');
+        }
+
+        // ============================================================
+        // EVENT LISTENER
+        // ============================================================
+
+        btnGenerate.addEventListener('click', generateNow);
+        btnReset.addEventListener('click', resetToDefault);
+        btnExport.addEventListener('click', exportHTML);
+
+        // Copy button
+        copyBtn.addEventListener('click', function() {
+            var text = htmlOutput.value;
+            if (!text || text.trim() === '') {
+                showToast('⚠️ Belum ada HTML untuk disalin', true);
+                return;
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(function() {
+                        showToast('✅ HTML tersalin ke clipboard!');
+                        copyBtn.textContent = '✅ Tersalin!';
+                        setTimeout(function() {
+                            copyBtn.textContent = '📋 Salin';
+                        }, 2000);
+                    })
+                    .catch(function() {
+                        fallbackCopy(text);
+                    });
+            } else {
+                fallbackCopy(text);
+            }
+        });
+
+        // Download button (langsung download HTML dari output)
+        downloadBtn.addEventListener('click', function() {
+            var text = htmlOutput.value;
+            if (!text || text.trim() === '') {
+                showToast('⚠️ Belum ada HTML untuk diunduh', true);
+                return;
+            }
+
+            var blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'bukti-transfer-bandar80.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✅ File HTML berhasil diunduh!');
+        });
+
+        function fallbackCopy(text) {
+            var textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ HTML tersalin!');
+                copyBtn.textContent = '✅ Tersalin!';
+                setTimeout(function() {
+                    copyBtn.textContent = '📋 Salin';
+                }, 2000);
+            } catch (err) {
+                showToast('❌ Gagal menyalin, silakan copy manual.', true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        document.getElementById('generateForm').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                generateNow();
+            }
+        });
+
+        // ============================================================
+        // INISIALISASI
+        // ============================================================
+
+        loadFromFirebase();
+    </script>
+</body>
+</html>
